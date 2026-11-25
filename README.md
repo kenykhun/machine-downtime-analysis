@@ -6,7 +6,7 @@ I'm still learning, so this write-up also covers where I got stuck and how I fix
 
 **Tools:** Excel · Power Query · Power Pivot (DAX) · PostgreSQL (pgAdmin 4) · Power BI
 
-![Overview page](images/01_overview.png)
+![Overview page](01_overview.png)
 
 ---
 
