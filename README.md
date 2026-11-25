@@ -366,4 +366,4 @@ machine-downtime-analysis/
 **Ainin Sofiya** · manufacturing engineering background, learning data analytics (Excel, SQL, Power BI, with Python next).
 LinkedIn: [https://www.linkedin.com/in/aininsofiyag]
 
-Feedback is very welcome. If you work in manufacturing or analytics and spot something I got wrong, please tell me.
+Feedback is very welcome. If you work in manufacturing or analytics and spot something I got wrong, feel free to correct me.
