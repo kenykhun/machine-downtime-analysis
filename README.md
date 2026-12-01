@@ -66,8 +66,8 @@ Power BI: DAX measures → 4-page dashboard
 | KPI | What it means here | How I calculated it |
 |---|---|---|
 | Downtime rate | Share of available time a line was stopped | minutes lost ÷ available minutes |
-| MTTR | Average minutes lost per incident | total minutes ÷ number of incidents |
-| MTBF | Average running time between incidents | (available minutes − minutes lost) ÷ incidents |
+| MTTR | How long it takes to recover from failures | total minutes ÷ number of incidents |
+| MTBF | How frequently failures occur | (available minutes − minutes lost) ÷ incidents |
 | Pareto | Which causes add up to most of the loss | reason groups sorted high to low, with a cumulative % line |
 
 **My assumptions:** I assumed each line could run 24 hours a day for all 32 days, so available time is 46,080 minutes per line (32 × 24 × 60). I don't know the real production schedule, so downtime rate and MTBF are estimates. The log also doesn't separate waiting time from repair time, so my "MTTR" is really the average downtime per incident.
@@ -131,11 +131,11 @@ The import gave me 231 rows instead of 230 because the header row was loaded as 
 <summary><b>SQL: remove the header row, build the clean table, check the totals</b></summary>
 
 ```sql
--- The header row came in as data, so remove it
+-- The header row appears as data, so remove it
 DELETE FROM machine_downtime_raw
 WHERE medglove_shift_date = 'medglove_shift_date';
 
--- Clean table with proper data types
+-- I clean the table with proper data types
 CREATE TABLE machine_downtime AS
 SELECT
     ROW_NUMBER() OVER ()                                          AS id,
@@ -152,7 +152,7 @@ SELECT
     comment_action_taken                                          AS comment
 FROM machine_downtime_raw;
 
--- Check: should match my Excel total (230 rows, 23,125 minutes)
+-- should match my Excel total (230 rows, 23,125 minutes)
 SELECT COUNT(*), SUM(minutes) FROM machine_downtime;
 ```
 
@@ -162,13 +162,13 @@ SELECT COUNT(*), SUM(minutes) FROM machine_downtime;
 <summary><b>SQL: looking at one line (drill-through query)</b></summary>
 
 ```sql
--- First: what are the line names really called?
+-- First: what are the line names called?
 SELECT resource, COUNT(*) AS incidents, SUM(minutes) AS total_minutes
 FROM machine_downtime
 GROUP BY resource
 ORDER BY total_minutes DESC;
 
--- Then: every incident on one line, longest first within each day
+-- I want to know every incident on one line, sort by longest first within each day
 SELECT shift_date, shift, minutes, category, reason_code, comment
 FROM machine_downtime
 WHERE resource LIKE '%Line E'
@@ -281,7 +281,7 @@ RETURN FORMAT(d, "+0;-0;0") & " min vs all lines"
 ## The dashboard (4 pages)
 | Page | What it shows |
 |---|---|
-| Overview | Total downtime hours, incidents, unplanned %, worst line, downtime by line, planned vs unplanned, key findings and recommended actions |
+| Overview | Total downtime hours, incidents, unplanned %, line requiring attention, downtime by line, planned vs unplanned, key findings and recommended actions |
 | By Machine | A KPI table per line (incidents, MTTR, MTBF, downtime rate, unplanned %) with colour rules, plus planned vs unplanned minutes and incidents by duration |
 | Pareto | Downtime minutes by reason group with a cumulative % line and an 80% line |
 | Drill-through | Right-click a line on the By Machine page to see its KPIs, minutes by reason group, minutes per day, incidents by duration and the full incident log |
@@ -292,8 +292,8 @@ RETURN FORMAT(d, "+0;-0;0") & " min vs all lines"
 
 ## What the data showed
 1. **385.4 hours were lost** (23,125 minutes) across 230 incidents in 32 days.
-2. **About half was unplanned:** 50.8% unplanned (11,745 min) and 49.2% planned (11,380 min).
-3. **Line E stood out.** It had 97 of the 230 incidents and 9,940 minutes (43% of all downtime). Its downtime rate was 21.6% and its MTBF about 6.2 hours (using my 24-hour assumption). 64.2% of its downtime was unplanned: latex scum and blockages, quality problems, engineering stops, long start-ups and unplanned changeovers.
+2. **Around half was unplanned:** 50.8% unplanned (11,745 min) and 49.2% planned (11,380 min).
+3. **Line E is the priority.** It had 97 of the 230 incidents and 9,940 minutes (43% of all downtime). Its downtime rate was 21.6% and its MTBF about 6.2 hours (using my 24-hour assumption). 64.2% of its downtime was unplanned: latex scum and blockages, quality problems, engineering stops, long start-ups and unplanned changeovers.
 4. **Line A had few incidents but long ones.** 22 incidents, the longest average stop (115 min) and 84.6% unplanned. Three long start-ups took about 1,140 of its 2,530 minutes.
 5. **Line C had the lowest unplanned share** (22.8%).
 6. **Planned stops are a big part of the loss.** CIL and TPM (planned cleaning and maintenance) are about 38% of all downtime.
